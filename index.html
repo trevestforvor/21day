@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4ede0" />
+  <title>Neural Reset · 21-Day Protocol</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E◐%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f4ede0'/%3E%3Ctext y='.9em' x='.05em' font-size='90'%3E◐%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Neural Reset","short_name":"Neural Reset","start_url":".","display":"standalone","background_color":"%23f4ede0","theme_color":"%23f4ede0"}' />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300..700;1,300..700&family=Lora:ital,wght@0,400..600;1,400..600&display=swap');
+    :root {
+      --cream: #f4ede0;
+      --cream-soft: #faf5ea;
+      --cream-deep: #ede4d2;
+      --ink: #2a2620;
+      --ink-soft: #7d7568;
+      --line: #d9cfbc;
+      --moss: #4a5d44;
+      --clay: #b07555;
+      --rust: #8a4a35;
+      --display: 'Fraunces', Georgia, serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--cream); font-family: 'Lora', Georgia, serif; color: var(--ink); }
+    body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    button:focus-visible, textarea:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+    details summary::-webkit-details-marker { display: none; }
+    details summary { list-style: none; }
+    #root { min-height: 100vh; }
+  </style>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useRef } = React;
+
+    const PROTOCOL = [
+      { day: 1, phase: 1, title: "Baseline State Capture",
+        morning: { label: "Body Scan Documentation", mins: 5, steps: ["Sit still, eyes closed", "Notice where your body holds tension WITHOUT trying to release it", "Document tension zones (phone notes is fine)", "Rate overall nervous system activation 1–10"] },
+        core: { label: "The Window Tracker", mins: 10, steps: ["Set a timer for every 2 hours today", "When it rings, note: hyperaroused (anxious/angry), hypoaroused (numb/disconnected), or in your window (calm/present)", "Just track. Don't judge. Data only."] },
+        evening: { label: "Response Pattern Log", mins: 5, steps: ["Write 3 triggers from today", "Note your automatic response to each", "No analysis — just witness"] } },
+      { day: 2, phase: 1, title: "Freeze Response Mapping",
+        morning: { label: "Identify your freeze signatures", mins: 5, steps: ["When stressed, do you stop breathing, disconnect, or go blank?", "Name your top 3 freeze patterns"] },
+        core: { label: "Freeze Interrupt Practice", mins: 10, steps: ["Set 5 random alarms", "When they ring: 10 aggressive exhales through mouth", "Notice the immediate shift", "This trains your system that freeze isn't permanent"] },
+        evening: { label: "Document Effects", mins: 5, steps: ["Write what happened after each interrupt", "Where did you feel the shift first?"] } },
+      { day: 3, phase: 1, title: "Fight Response Mapping",
+        morning: { label: "Identify your fight signatures", mins: 5, steps: ["Jaw clench? Fist tightening? Mental arguing?", "Find YOUR specific patterns"] },
+        core: { label: "Controlled Discharge", mins: 10, steps: ["10 wall pushes (push wall like you're moving it)", "10 silent screams into pillow", "10 heel stomps", "After each set: 30 seconds complete stillness", "Teach your system: activation can complete and resolve"] },
+        evening: { label: "Body Check", mins: 5, steps: ["Rate how different your body feels (1–10)", "Note where you feel most resolved"] } },
+      { day: 4, phase: 1, title: "Flight Response Mapping",
+        morning: { label: "Identify your flight signatures", mins: 5, steps: ["Restlessness? Escape fantasies? Busy-ness addiction?", "Name your top 3 flight patterns"] },
+        core: { label: "Sprint–Settle Protocol", mins: 10, steps: ["30 seconds: move body as fast as possible (jumping jacks, running in place)", "90 seconds: complete stillness, feeling the settling", "Repeat 5 times", "Teach your system: urgency can end"] },
+        evening: { label: "Calm Location", mins: 5, steps: ["Note where you feel the calm FIRST in your body", "Document the sensation"] } },
+      { day: 5, phase: 1, title: "Fawn Response Mapping",
+        morning: { label: "Identify your fawn signatures", mins: 5, steps: ["Over-apologizing? People-pleasing? Self-abandonment?", "Name your top 3 fawn patterns"] },
+        core: { label: "Boundary Practice", mins: 10, steps: ["Say 'no' out loud 20 times (vary tone/volume)", "Say 'I disagree' 20 times", "Say 'I need' 20 times", "Feel the discomfort. Stay with it."] },
+        evening: { label: "Body Activation Log", mins: 5, steps: ["Write what saying 'no' activated in your body", "Where did resistance show up?"] } },
+      { day: 6, phase: 1, title: "Safe State Mapping",
+        morning: { label: "When DO you feel safe?", mins: 5, steps: ["Specific places? People? Activities?", "List everything, no matter how small"] },
+        core: { label: "Safety Anchor Creation", mins: 10, steps: ["Find ONE physical position where you feel most okay", "Stay in it for 10 minutes", "Memorize every sensation", "This becomes your emergency reset position"] },
+        evening: { label: "Anchor Practice", mins: 5, steps: ["Practice returning to your anchor position 3 times", "Each return should feel slightly faster"] } },
+      { day: 7, phase: 1, title: "Integration & Pattern Review",
+        morning: { label: "Review the data", mins: 5, steps: ["Read back through 6 days of notes", "What patterns surprise you?"] },
+        core: { label: "Full System Check", mins: 10, steps: ["Deliberately activate each response (freeze, fight, flight, fawn) for 30 seconds", "Then return to your safety anchor position", "You're proving you can shift states intentionally"] },
+        evening: { label: "Top 3 Discoveries", mins: 5, steps: ["Write your top 3 discoveries from this week", "What is your nervous system's signature?"] } },
+      { day: 8, phase: 2, title: "Pendulation Practice",
+        morning: { label: "Prepare your pendulum", mins: 5, steps: ["Find your most tense body part", "Find your most relaxed part"] },
+        core: { label: "The Pendulum", mins: 10, steps: ["Focus on tense area for 30 seconds", "Shift focus to relaxed area for 30 seconds", "Repeat 10 times", "Your system learns: discomfort isn't permanent"] },
+        evening: { label: "Document the Shift", mins: 5, steps: ["The tension area should feel different", "Write how it changed"] } },
+      { day: 9, phase: 2, title: "Titration Training",
+        morning: { label: "Pick your smallest trigger", mins: 5, steps: ["Something that activates you 3/10 or less", "Just identify it"] },
+        core: { label: "Micro-Dosing Discomfort", mins: 10, steps: ["Think about the trigger for 10 seconds", "Immediately do 5 jumping jacks", "Return to safety anchor", "Repeat 5 times", "Teach: small activation can be fully processed"] },
+        evening: { label: "Re-rate", mins: 5, steps: ["Rate the trigger now (should be lower)", "Note what shifted"] } },
+      { day: 10, phase: 2, title: "Dual Awareness Development",
+        morning: { label: "Set up your split screen", mins: 5, steps: ["What current sensation exists?", "What past does it remind you of?"] },
+        core: { label: "Time Stamp Practice", mins: 10, steps: ["When triggered today, say out loud:", "'My body is here in [current date/location]'", "'This sensation is from [past time]'", "'I can feel both truths'", "Do this 5 times minimum"] },
+        evening: { label: "What Shifted", mins: 5, steps: ["Write what shifted when you named both times", "Did it create distance or clarity?"] } },
+      { day: 11, phase: 2, title: "Resource Installation",
+        morning: { label: "List 5 powerful moments", mins: 5, steps: ["List 5 times you felt powerful or capable", "Brief notes are fine"] },
+        core: { label: "Resource Embedding", mins: 10, steps: ["Recall a powerful moment in detail", "Find where you feel it in your body", "Place hand there and press gently", "Breathe into that spot 10 times", "Repeat with each resource", "Installing positive neural pathways"] },
+        evening: { label: "Resource Map", mins: 5, steps: ["Your body now has 5 new resource stations", "Sketch or write where each lives"] } },
+      { day: 12, phase: 2, title: "Orientation Practice",
+        morning: { label: "Anchor intention", mins: 5, steps: ["Your nervous system needs present-moment anchors today", "Set the intention to use them"] },
+        core: { label: "5-4-3-2-1 Protocol", mins: 10, steps: ["Every 2 hours: name 5 things you see", "4 you can touch", "3 you hear", "2 you smell", "1 you taste", "Pulls you from trauma time to NOW"] },
+        evening: { label: "Fastest Sense", mins: 5, steps: ["Which sense grounds you fastest?", "Make a note for future use"] } },
+      { day: 13, phase: 2, title: "Completion Cycles",
+        morning: { label: "List 3 incomplete responses", mins: 5, steps: ["Name 3 incomplete stress responses from your past", "Times you couldn't fight, run, or speak"] },
+        core: { label: "Finishing The Past", mins: 10, steps: ["Pick one incomplete response", "Let your body move how it wanted to then", "Push, run, yell, shake — whatever wasn't allowed", "Continue until you naturally stop", "System learns: old cycles can complete now"] },
+        evening: { label: "Relief Sensation", mins: 5, steps: ["Document the relief sensation", "Where does it live in the body?"] } },
+      { day: 14, phase: 2, title: "Phase 2 Integration",
+        morning: { label: "List your 6 new tools", mins: 5, steps: ["Pendulation, titration, dual awareness, resourcing, orientation, completion", "Write your version of each"] },
+        core: { label: "Tool Testing", mins: 10, steps: ["Deliberately trigger yourself slightly (2/10)", "Use each tool for 2 minutes", "Rank which works fastest"] },
+        evening: { label: "Personal Protocol", mins: 5, steps: ["Create your personal protocol order", "Top 3 tools for your system"] } },
+      { day: 15, phase: 3, title: "Social Nervous System Reset",
+        morning: { label: "Connection intention", mins: 5, steps: ["Trauma lives in isolation", "Plan one connection moment today"] },
+        core: { label: "Co-Regulation Practice", mins: 10, steps: ["Make eye contact with someone safe for 30 seconds", "Call someone and just listen to their voice", "Hug someone for 20 seconds (activates parasympathetic)", "System remembers: connection means safety"] },
+        evening: { label: "Body After Connection", mins: 5, steps: ["Note how different your body feels with connection", "Compare to morning baseline"] } },
+      { day: 16, phase: 3, title: "Trigger Inoculation",
+        morning: { label: "Pick medium trigger", mins: 5, steps: ["Something that activates you around 5/10", "Just name it"] },
+        core: { label: "Controlled Exposure", mins: 10, steps: ["Expose yourself to the trigger for 30 seconds", "Use your #1 tool from Day 14", "Repeat 3 times", "Building resilience through practice"] },
+        evening: { label: "Re-rate", mins: 5, steps: ["The trigger should rate lower now", "Note the new number"] } },
+      { day: 17, phase: 3, title: "Future Template Installation",
+        morning: { label: "Imagine future challenge", mins: 5, steps: ["Imagine a future challenging situation", "Be specific"] },
+        core: { label: "Pre-Living Success", mins: 10, steps: ["Visualize handling the situation perfectly", "Feel it in your body", "What sensations exist when you succeed?", "Rehearse 5 times", "Pre-wiring success"] },
+        evening: { label: "Lock It In", mins: 5, steps: ["Recall the success sensations once more", "Place a hand where you felt them"] } },
+      { day: 18, phase: 3, title: "Shame Dissolution",
+        morning: { label: "Notice shame entry points", mins: 5, steps: ["Where does shame typically hit?", "Body location? Trigger type?"] },
+        core: { label: "Shame Interruption", mins: 10, steps: ["When shame arises today, immediately:", "Make the ugliest face possible", "Stick tongue out", "Make weird sounds", "Shame can't survive absurdity", "Practice 10 times today"] },
+        evening: { label: "Shame Shift", mins: 5, steps: ["Document how shame feels different", "Did it lose any grip?"] } },
+      { day: 19, phase: 3, title: "Joy Practice",
+        morning: { label: "Identify a tiny joy", mins: 5, steps: ["Trauma makes joy feel dangerous", "Pick something 1% positive to start with"] },
+        core: { label: "Joy Titration", mins: 10, steps: ["Think of the 1% positive thing", "Let yourself feel it for 10 seconds", "Increase to 2% positive", "Continue building incrementally", "Teaching: positive feelings are safe"] },
+        evening: { label: "Peak Reached", mins: 5, steps: ["How high did you build today?", "Note where in the body it lives"] } },
+      { day: 20, phase: 3, title: "Anger Integration",
+        morning: { label: "Boundary identification", mins: 5, steps: ["Healthy anger sets boundaries", "Identify a boundary that was crossed"] },
+        core: { label: "Protective Anger Practice", mins: 10, steps: ["Let anger rise from the boundary memory", "Direct it OUTWARD (not at self)", "Push against wall while growling", "System learns: anger can protect without destroying"] },
+        evening: { label: "New Power", mins: 5, steps: ["Feel your new sense of power", "Where does it live?"] } },
+      { day: 21, phase: 3, title: "Full Protocol Integration",
+        morning: { label: "Review all 20 days", mins: 5, steps: ["Read back through your notes", "What changed most?"] },
+        core: { label: "Build Your Daily Practice", mins: 10, steps: ["Pick 3 exercises that worked best", "Commit to daily practice", "Set phone reminders for ongoing use"] },
+        evening: { label: "Final Assessment", mins: 5, steps: ["Rate nervous system flexibility 1–10", "Compare to Day 1", "Document your transformation"] } },
+    ];
+
+    const PHASE_INFO = {
+      1: { name: "Mapping", subtitle: "Become a detective of your own patterns", color: "var(--clay)" },
+      2: { name: "Active Rewiring", subtitle: "Install new neural pathways", color: "var(--moss)" },
+      3: { name: "Integration", subtitle: "Make the new system permanent", color: "var(--rust)" },
+    };
+
+    const EMERGENCY = {
+      STOP: { name: "STOP Protocol", when: "Severe trigger", steps: ["Sensory shock — splash cold water on face / hold ice", "Tense everything — full body squeeze 5 seconds, release", "Orient — name 5 objects you've never noticed before", "Push — wall push-ups until you feel your strength"] },
+      WINDOW: { name: "Window Return", when: "Dissociation / numbness", steps: ["Stomp feet hard 10 times — wake up your legs", "Clap hands loud 10 times — activate your arms", "Hum deeply 10 times — vibrate your core", "Look at yourself in phone camera — confirm you exist", "Text someone 'hi' — reconnect to social world"] },
+      RAGE: { name: "Rage Discharge", when: "Anger overwhelm", steps: ["Bite down on towel and growl", "Wring towel like you're strangling it", "Throw ice cubes at bathtub / outside wall", "Sprint in place for 30 seconds", "Journal one sentence: 'I'm angry because…'"] },
+    };
+
+    const PATTERN_INTERRUPTS = {
+      Freeze: ["Vigorous head shaking side to side", "Aggressive exhales (like blowing out 100 candles)", "Dance to one song with excessive movement", "Cold shower for 30 seconds"],
+      Fawn: ["Practice saying 'no' to mirror 10 times", "Write 'My needs matter' 10 times", "Stand in superhero pose for 2 minutes", "Cancel one obligation"],
+      Flight: ["Plant feet and refuse to move for 5 minutes", "Count backwards from 100 by 7s", "Hold plank position until exhausted", "Organize one small space completely"],
+      Fight: ["Tear cardboard / paper into tiny pieces", "Knead bread dough or clay aggressively", "Do burpees until exhausted", "Scream into pillow in car"],
+    };
+
+    const STORAGE_KEY = "neural-reset-state-v1";
+
+    const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+    const dayDiff = (start) => { const s = new Date(start); s.setHours(0,0,0,0); return Math.floor((today() - s) / 86400000); };
+    const formatTime = (s) => { const m = Math.floor(s/60); const sec = s%60; return `${m}:${sec.toString().padStart(2,"0")}`; };
+
+    const loadState = () => {
+      try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; }
+      catch (e) { console.error("load failed", e); return null; }
+    };
+    const saveState = (state) => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { console.error("save failed", e); }
+    };
+
+    function useTimer(totalSec) {
+      const [remaining, setRemaining] = useState(totalSec);
+      const [running, setRunning] = useState(false);
+      const ref = useRef();
+      useEffect(() => {
+        if (running && remaining > 0) ref.current = setTimeout(() => setRemaining(r => r-1), 1000);
+        else if (remaining === 0) setRunning(false);
+        return () => clearTimeout(ref.current);
+      }, [running, remaining]);
+      return {
+        remaining, running,
+        pct: ((totalSec - remaining) / totalSec) * 100,
+        start: () => setRunning(true),
+        pause: () => setRunning(false),
+        reset: () => { setRunning(false); setRemaining(totalSec); },
+      };
+    }
+
+    const ProgressDot = ({ filled, color }) => (
+      <div style={{ width: 8, height: 8, borderRadius: "50%", background: filled ? color : "transparent", border: `1.5px solid ${color}`, transition: "background 0.3s" }} />
+    );
+
+    const btnPrimary = { background: "var(--moss)", color: "var(--cream-soft)", border: "none", padding: "10px 22px", borderRadius: 8, fontSize: 13, letterSpacing: "0.1em", textTransform: "uppercase", cursor: "pointer", fontFamily: "inherit" };
+    const btnSecondary = { background: "transparent", color: "var(--ink)", border: "1px solid var(--ink-soft)", padding: "10px 22px", borderRadius: 8, fontSize: 13, letterSpacing: "0.1em", textTransform: "uppercase", cursor: "pointer", fontFamily: "inherit" };
+
+    function Section({ section, sectionKey, completed, onToggle }) {
+      const timer = useTimer(section.mins * 60);
+      const [showTimer, setShowTimer] = useState(false);
+      const isDone = completed[sectionKey];
+      const labels = { morning: "Morning", core: "Core", evening: "Evening" };
+      const icons = { morning: "◐", core: "●", evening: "◑" };
+      return (
+        <div style={{ background: isDone ? "var(--cream-deep)" : "var(--cream-soft)", border: `1px solid ${isDone ? "var(--moss)" : "var(--line)"}`, borderRadius: 14, padding: 18, marginBottom: 14, transition: "all 0.3s" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
+              <span style={{ fontSize: 18, color: "var(--ink-soft)" }}>{icons[sectionKey]}</span>
+              <span style={{ fontFamily: "var(--display)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--ink-soft)" }}>{labels[sectionKey]} · {section.mins} min</span>
+            </div>
+            <button onClick={() => onToggle(sectionKey)} style={{ background: isDone ? "var(--moss)" : "transparent", border: `1.5px solid ${isDone ? "var(--moss)" : "var(--ink-soft)"}`, width: 24, height: 24, borderRadius: 6, cursor: "pointer", color: "var(--cream-soft)", fontSize: 14, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>{isDone ? "✓" : ""}</button>
+          </div>
+          <h3 style={{ fontFamily: "var(--display)", fontSize: 20, fontWeight: 500, margin: "8px 0 14px", color: "var(--ink)", lineHeight: 1.25 }}>{section.label}</h3>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+            {section.steps.map((step, i) => (
+              <li key={i} style={{ fontSize: 15, lineHeight: 1.55, color: "var(--ink)", marginBottom: 8, paddingLeft: 18, position: "relative" }}>
+                <span style={{ position: "absolute", left: 0, top: 0, color: "var(--clay)" }}>—</span>{step}
+              </li>
+            ))}
+          </ul>
+          {!showTimer ? (
+            <button onClick={() => setShowTimer(true)} style={{ marginTop: 14, background: "transparent", border: "1px solid var(--ink-soft)", color: "var(--ink-soft)", padding: "8px 14px", borderRadius: 8, fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase", cursor: "pointer", fontFamily: "inherit" }}>+ Use Timer ({section.mins} min)</button>
+          ) : (
+            <div style={{ marginTop: 16, padding: 14, background: "var(--cream)", borderRadius: 10 }}>
+              <div style={{ fontFamily: "var(--display)", fontSize: 36, color: "var(--ink)", textAlign: "center", marginBottom: 10, fontVariantNumeric: "tabular-nums" }}>{formatTime(timer.remaining)}</div>
+              <div style={{ height: 3, background: "var(--line)", borderRadius: 2, marginBottom: 12 }}>
+                <div style={{ height: "100%", background: "var(--moss)", width: `${timer.pct}%`, borderRadius: 2, transition: "width 1s linear" }} />
+              </div>
+              <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
+                {!timer.running ? (
+                  <button onClick={timer.start} style={btnPrimary}>{timer.remaining === section.mins * 60 ? "Start" : "Resume"}</button>
+                ) : (
+                  <button onClick={timer.pause} style={btnSecondary}>Pause</button>
+                )}
+                <button onClick={timer.reset} style={btnSecondary}>Reset</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const navBtn = { background: "transparent", border: "1px solid var(--ink-soft)", width: 36, height: 36, borderRadius: 18, cursor: "pointer", fontSize: 16, color: "var(--ink)", fontFamily: "inherit" };
+
+    function TodayView({ state, setState, currentDay, viewDay, setViewDay }) {
+      const day = PROTOCOL[viewDay - 1];
+      const phase = PHASE_INFO[day.phase];
+      const dayProgress = state.progress[day.day] || { morning: false, core: false, evening: false, notes: "" };
+      const toggle = (key) => setState({ ...state, progress: { ...state.progress, [day.day]: { ...dayProgress, [key]: !dayProgress[key] } } });
+      const updateNotes = (notes) => setState({ ...state, progress: { ...state.progress, [day.day]: { ...dayProgress, notes } } });
+      const isToday = viewDay === currentDay;
+      const isFuture = viewDay > currentDay;
+      return (
+        <div style={{ padding: "0 18px 100px" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 0" }}>
+            <button onClick={() => setViewDay(Math.max(1, viewDay - 1))} disabled={viewDay === 1} style={{ ...navBtn, opacity: viewDay === 1 ? 0.3 : 1 }}>←</button>
+            <div style={{ textAlign: "center" }}>
+              <div style={{ fontFamily: "var(--display)", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: phase.color }}>Phase {day.phase} · {phase.name}</div>
+              {isToday && <div style={{ fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase", color: "var(--moss)", marginTop: 2 }}>· Today ·</div>}
+            </div>
+            <button onClick={() => setViewDay(Math.min(21, viewDay + 1))} disabled={viewDay === 21} style={{ ...navBtn, opacity: viewDay === 21 ? 0.3 : 1 }}>→</button>
+          </div>
+          <div style={{ textAlign: "center", marginBottom: 8 }}>
+            <div style={{ fontFamily: "var(--display)", fontSize: 64, fontWeight: 300, color: "var(--ink)", lineHeight: 1, fontStyle: "italic" }}>{day.day}</div>
+            <div style={{ fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", color: "var(--ink-soft)", marginTop: 4 }}>Day of Twenty-One</div>
+          </div>
+          <h2 style={{ fontFamily: "var(--display)", fontSize: 28, fontWeight: 400, textAlign: "center", color: "var(--ink)", margin: "12px 0 24px", lineHeight: 1.2 }}>{day.title}</h2>
+          <div style={{ display: "flex", justifyContent: "center", gap: 10, marginBottom: 24 }}>
+            <ProgressDot filled={dayProgress.morning} color={phase.color} />
+            <ProgressDot filled={dayProgress.core} color={phase.color} />
+            <ProgressDot filled={dayProgress.evening} color={phase.color} />
+          </div>
+          {isFuture && <div style={{ background: "var(--cream-deep)", padding: 14, borderRadius: 10, marginBottom: 18, fontSize: 13, color: "var(--ink-soft)", textAlign: "center" }}>This is a future day. Browse ahead, but practice in sequence — patterns build on each other.</div>}
+          <Section section={day.morning} sectionKey="morning" completed={dayProgress} onToggle={toggle} />
+          <Section section={day.core} sectionKey="core" completed={dayProgress} onToggle={toggle} />
+          <Section section={day.evening} sectionKey="evening" completed={dayProgress} onToggle={toggle} />
+          <div style={{ marginTop: 24 }}>
+            <div style={{ fontFamily: "var(--display)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: 8 }}>Notes for Day {day.day}</div>
+            <textarea value={dayProgress.notes} onChange={(e) => updateNotes(e.target.value)} placeholder="What did you notice? Where did you feel it?" rows={4} style={{ width: "100%", boxSizing: "border-box", padding: 14, background: "var(--cream-soft)", border: "1px solid var(--line)", borderRadius: 10, fontFamily: "inherit", fontSize: 15, color: "var(--ink)", resize: "vertical", outline: "none" }} />
+          </div>
+        </div>
+      );
+    }
+
+    function AllDaysView({ state, currentDay, setViewDay, setTab }) {
+      return (
+        <div style={{ padding: "20px 18px 100px" }}>
+          <h2 style={{ fontFamily: "var(--display)", fontSize: 28, color: "var(--ink)", marginBottom: 6, fontWeight: 400 }}>The Twenty-One Days</h2>
+          <p style={{ fontSize: 14, color: "var(--ink-soft)", marginBottom: 24 }}>Tap any day to jump there.</p>
+          {[1,2,3].map(p => (
+            <div key={p} style={{ marginBottom: 28 }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 12 }}>
+                <span style={{ fontFamily: "var(--display)", fontSize: 36, fontWeight: 300, fontStyle: "italic", color: PHASE_INFO[p].color }}>0{p}</span>
+                <div>
+                  <div style={{ fontFamily: "var(--display)", fontSize: 16, color: "var(--ink)" }}>{PHASE_INFO[p].name}</div>
+                  <div style={{ fontSize: 12, color: "var(--ink-soft)", fontStyle: "italic" }}>{PHASE_INFO[p].subtitle}</div>
+                </div>
+              </div>
+              {PROTOCOL.filter(d => d.phase === p).map(d => {
+                const prog = state.progress[d.day] || {};
+                const count = ["morning","core","evening"].filter(k => prog[k]).length;
+                const isToday = d.day === currentDay;
+                return (
+                  <button key={d.day} onClick={() => { setViewDay(d.day); setTab("today"); }} style={{ width: "100%", textAlign: "left", marginBottom: 6, padding: "14px 16px", background: isToday ? "var(--cream-deep)" : "var(--cream-soft)", border: `1px solid ${isToday ? PHASE_INFO[p].color : "var(--line)"}`, borderRadius: 10, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 14 }}>
+                    <span style={{ fontFamily: "var(--display)", fontSize: 20, fontWeight: 400, color: PHASE_INFO[p].color, minWidth: 28, fontStyle: "italic" }}>{d.day}</span>
+                    <span style={{ flex: 1, fontSize: 15, color: "var(--ink)" }}>{d.title}</span>
+                    <span style={{ display: "flex", gap: 4 }}>
+                      {[0,1,2].map(i => <ProgressDot key={i} filled={i < count} color={PHASE_INFO[p].color} />)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    const refHeader = { fontFamily: "var(--display)", fontSize: 20, color: "var(--ink)", marginBottom: 12, fontWeight: 400 };
+    const refCard = { background: "var(--cream-soft)", border: "1px solid var(--line)", borderRadius: 10, padding: 16, marginBottom: 10 };
+    const refCardHeader = { fontFamily: "var(--display)", fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: 10 };
+    const refList = { paddingLeft: 18, color: "var(--ink)", margin: 0 };
+
+    function ReferenceView() {
+      const [openProtocol, setOpenProtocol] = useState(null);
+      return (
+        <div style={{ padding: "20px 18px 100px" }}>
+          <h2 style={{ fontFamily: "var(--display)", fontSize: 28, color: "var(--ink)", marginBottom: 6, fontWeight: 400 }}>Quick Reference</h2>
+          <p style={{ fontSize: 14, color: "var(--ink-soft)", marginBottom: 24 }}>Emergency tools and pattern interrupts. Use anytime.</p>
+          <div style={{ marginBottom: 28 }}>
+            <h3 style={refHeader}>Emergency Protocols</h3>
+            <p style={{ fontSize: 12, color: "var(--ink-soft)", marginBottom: 14, fontStyle: "italic" }}>Use within 60 seconds of a trigger.</p>
+            {Object.entries(EMERGENCY).map(([key, p]) => (
+              <button key={key} onClick={() => setOpenProtocol(openProtocol === key ? null : key)} style={{ width: "100%", textAlign: "left", marginBottom: 8, padding: 16, background: openProtocol === key ? "var(--cream-deep)" : "var(--cream-soft)", border: "1px solid var(--line)", borderRadius: 10, cursor: "pointer", fontFamily: "inherit" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div>
+                    <div style={{ fontFamily: "var(--display)", fontSize: 17, color: "var(--ink)" }}>{p.name}</div>
+                    <div style={{ fontSize: 12, color: "var(--ink-soft)", marginTop: 2 }}>{p.when}</div>
+                  </div>
+                  <span style={{ color: "var(--ink-soft)", fontSize: 18 }}>{openProtocol === key ? "−" : "+"}</span>
+                </div>
+                {openProtocol === key && (
+                  <ol style={{ marginTop: 12, paddingLeft: 20, color: "var(--ink)" }}>
+                    {p.steps.map((s, i) => <li key={i} style={{ marginBottom: 8, fontSize: 14, lineHeight: 1.5 }}>{s}</li>)}
+                  </ol>
+                )}
+              </button>
+            ))}
+          </div>
+          <div style={{ marginBottom: 28 }}>
+            <h3 style={refHeader}>Pattern Interrupts</h3>
+            {Object.entries(PATTERN_INTERRUPTS).map(([response, list]) => (
+              <details key={response} style={{ marginBottom: 8, background: "var(--cream-soft)", border: "1px solid var(--line)", borderRadius: 10, padding: 16 }}>
+                <summary style={{ fontFamily: "var(--display)", fontSize: 16, color: "var(--ink)", cursor: "pointer" }}>For {response} Response</summary>
+                <ul style={{ marginTop: 12, paddingLeft: 18, color: "var(--ink)" }}>
+                  {list.map((s, i) => <li key={i} style={{ marginBottom: 6, fontSize: 14, lineHeight: 1.5 }}>{s}</li>)}
+                </ul>
+              </details>
+            ))}
+          </div>
+          <div>
+            <h3 style={refHeader}>Daily Maintenance</h3>
+            <div style={refCard}>
+              <div style={refCardHeader}>Morning Reset · 5 min</div>
+              <ul style={refList}>
+                <li>Full body scan from toes to head</li>
+                <li>Identify today's nervous system starting point (1–10)</li>
+                <li>10 deep breaths with longer exhale</li>
+                <li>Set one nervous system intention</li>
+                <li>Resource activation (recall one success)</li>
+              </ul>
+            </div>
+            <div style={refCard}>
+              <div style={refCardHeader}>Midday Check-In · 2 min</div>
+              <ul style={refList}>
+                <li>Where am I on my window of tolerance?</li>
+                <li>What does my body need right now?</li>
+                <li>One thing I can adjust in my environment</li>
+                <li>5 shoulder rolls backward</li>
+              </ul>
+            </div>
+            <div style={refCard}>
+              <div style={refCardHeader}>Evening Integration · 5 min</div>
+              <ul style={refList}>
+                <li>What triggered me today?</li>
+                <li>Where did I respond differently?</li>
+                <li>30-second full body shake</li>
+                <li>Legs up wall for remaining time</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const statCard = { background: "var(--cream-soft)", border: "1px solid var(--line)", borderRadius: 10, padding: 18, textAlign: "center" };
+    const statNum = { fontFamily: "var(--display)", fontSize: 36, color: "var(--ink)", lineHeight: 1, fontWeight: 400 };
+    const statLabel = { fontSize: 11, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--ink-soft)", marginTop: 8 };
+
+    function AboutView({ state, setState }) {
+      const totalDone = Object.values(state.progress).reduce((acc, d) => acc + ["morning","core","evening"].filter(k => d[k]).length, 0);
+      const fullyDone = Object.entries(state.progress).filter(([_, d]) => d.morning && d.core && d.evening).length;
+
+      const exportData = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `neural-reset-export-${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const importData = () => {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "application/json";
+        input.onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              if (parsed.startDate && parsed.progress) {
+                if (confirm("Replace current progress with imported data?")) setState(parsed);
+              } else alert("This doesn't look like a valid export file.");
+            } catch (err) { alert("Could not read that file."); }
+          };
+          reader.readAsText(file);
+        };
+        input.click();
+      };
+
+      const reset = () => {
+        if (confirm("Reset all progress? This cannot be undone.")) {
+          setState({ startDate: new Date().toISOString(), progress: {} });
+        }
+      };
+
+      return (
+        <div style={{ padding: "20px 18px 100px" }}>
+          <h2 style={{ fontFamily: "var(--display)", fontSize: 28, color: "var(--ink)", marginBottom: 24, fontWeight: 400 }}>Your Practice</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 24 }}>
+            <div style={statCard}>
+              <div style={statNum}>{fullyDone}</div>
+              <div style={statLabel}>Days Complete</div>
+            </div>
+            <div style={statCard}>
+              <div style={statNum}>{totalDone}<span style={{ fontSize: 18, color: "var(--ink-soft)" }}>/63</span></div>
+              <div style={statLabel}>Sections Done</div>
+            </div>
+          </div>
+          <div style={{ background: "var(--cream-soft)", border: "1px solid var(--line)", borderRadius: 10, padding: 18, marginBottom: 18 }}>
+            <div style={refCardHeader}>Started</div>
+            <div style={{ fontSize: 15, color: "var(--ink)" }}>{new Date(state.startDate).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</div>
+          </div>
+          <div style={{ background: "var(--cream-soft)", border: "1px solid var(--line)", borderRadius: 10, padding: 18, marginBottom: 18 }}>
+            <div style={refCardHeader}>Backup & Restore</div>
+            <p style={{ fontSize: 13, color: "var(--ink-soft)", lineHeight: 1.5, margin: "0 0 14px" }}>Your data lives in this browser only. Export occasionally so you don't lose progress if you clear cookies or switch devices.</p>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button onClick={exportData} style={btnSecondary}>Export</button>
+              <button onClick={importData} style={btnSecondary}>Import</button>
+            </div>
+          </div>
+          <div style={{ background: "var(--cream-soft)", border: "1px solid var(--line)", borderRadius: 10, padding: 18, marginBottom: 18 }}>
+            <div style={refCardHeader}>A Note on Care</div>
+            <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--ink)", margin: 0 }}>Somatic work can stir up real emotional material. If something feels too big, slow down — titration is itself a tool. For significant trauma, this kind of practice tends to work best alongside a qualified therapist (somatic experiencing, EMDR, or IFS practitioners are particularly relevant). Skip or modify anything that doesn't feel right for your body today.</p>
+          </div>
+          <button onClick={reset} style={{ background: "transparent", color: "var(--rust)", border: "1px solid var(--rust)", padding: "10px 22px", borderRadius: 8, fontSize: 12, letterSpacing: "0.1em", textTransform: "uppercase", cursor: "pointer", fontFamily: "inherit" }}>Reset All Progress</button>
+        </div>
+      );
+    }
+
+    function StartScreen({ onStart }) {
+      return (
+        <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 28px", textAlign: "center" }}>
+          <div style={{ fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase", color: "var(--ink-soft)", marginBottom: 24 }}>The Neural Reset Protocol</div>
+          <h1 style={{ fontFamily: "var(--display)", fontSize: 44, fontWeight: 300, color: "var(--ink)", lineHeight: 1.1, marginBottom: 24, fontStyle: "italic" }}>Twenty-one days.</h1>
+          <p style={{ fontSize: 16, lineHeight: 1.6, color: "var(--ink)", maxWidth: 360, marginBottom: 8 }}>Three weeks of small daily practices.</p>
+          <p style={{ fontSize: 14, lineHeight: 1.6, color: "var(--ink-soft)", maxWidth: 360, marginBottom: 40, fontStyle: "italic" }}>Five minutes morning, ten minutes core, five minutes evening.</p>
+          <button onClick={onStart} style={{ background: "var(--moss)", color: "var(--cream-soft)", border: "none", padding: "16px 36px", borderRadius: 10, fontSize: 13, letterSpacing: "0.2em", textTransform: "uppercase", cursor: "pointer", fontFamily: "inherit" }}>Begin Today</button>
+          <p style={{ fontSize: 12, color: "var(--ink-soft)", marginTop: 20 }}>Saves to this browser. Export from Practice tab to back up.</p>
+        </div>
+      );
+    }
+
+    const shell = { maxWidth: 480, margin: "0 auto", minHeight: "100vh", background: "var(--cream)", color: "var(--ink)", fontFamily: "'Lora', Georgia, serif" };
+
+    function App() {
+      const [state, setState] = useState(() => loadState());
+      const [tab, setTab] = useState("today");
+      const [viewDay, setViewDay] = useState(() => {
+        const s = loadState();
+        return s ? Math.min(21, Math.max(1, dayDiff(s.startDate) + 1)) : 1;
+      });
+
+      useEffect(() => { if (state) saveState(state); }, [state]);
+
+      if (!state) {
+        return (
+          <div style={shell}>
+            <StartScreen onStart={() => {
+              const fresh = { startDate: new Date().toISOString(), progress: {} };
+              setState(fresh);
+              setViewDay(1);
+            }} />
+          </div>
+        );
+      }
+
+      const currentDay = Math.min(21, Math.max(1, dayDiff(state.startDate) + 1));
+      const totalDone = Object.values(state.progress).reduce((acc, d) => acc + ["morning","core","evening"].filter(k => d[k]).length, 0);
+      const overallPct = (totalDone / 63) * 100;
+
+      return (
+        <div style={shell}>
+          <header style={{ background: "var(--cream)", borderBottom: "1px solid var(--line)", padding: "12px 18px 10px", position: "sticky", top: 0, zIndex: 10 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase", color: "var(--ink-soft)" }}>Neural Reset</div>
+              <div style={{ fontSize: 10, letterSpacing: "0.15em", color: "var(--ink-soft)" }}>DAY {currentDay} OF 21</div>
+            </div>
+            <div style={{ height: 2, background: "var(--line)", borderRadius: 1, marginTop: 8 }}>
+              <div style={{ height: "100%", background: "var(--moss)", width: `${overallPct}%`, borderRadius: 1, transition: "width 0.5s" }} />
+            </div>
+          </header>
+          <main>
+            {tab === "today" && <TodayView state={state} setState={setState} currentDay={currentDay} viewDay={viewDay} setViewDay={setViewDay} />}
+            {tab === "days" && <AllDaysView state={state} currentDay={currentDay} setViewDay={setViewDay} setTab={setTab} />}
+            {tab === "ref" && <ReferenceView />}
+            {tab === "about" && <AboutView state={state} setState={setState} />}
+          </main>
+          <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "var(--cream)", borderTop: "1px solid var(--line)", display: "flex", justifyContent: "space-around", padding: "8px 0 max(12px, env(safe-area-inset-bottom))", maxWidth: 480, margin: "0 auto" }}>
+            {[
+              { id: "today", label: "Today" },
+              { id: "days", label: "All Days" },
+              { id: "ref", label: "Reference" },
+              { id: "about", label: "Practice" },
+            ].map(t => (
+              <button key={t.id} onClick={() => { setTab(t.id); if (t.id === "today") setViewDay(currentDay); }} style={{ background: "transparent", border: "none", padding: "8px 10px", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: tab === t.id ? "var(--ink)" : "var(--ink-soft)", fontWeight: tab === t.id ? 600 : 400, cursor: "pointer", fontFamily: "inherit", borderTop: tab === t.id ? "2px solid var(--moss)" : "2px solid transparent", paddingTop: 10 }}>{t.label}</button>
+            ))}
+          </nav>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
