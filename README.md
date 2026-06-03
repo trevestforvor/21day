@@ -20,8 +20,8 @@ All data lives in your browser's `localStorage` under the key `neural-reset-stat
 1. Create a new public repo (e.g. `neural-reset`).
 2. Drop `index.html` and `.nojekyll` into the root and commit.
 3. Repo → **Settings** → **Pages** → set **Source** to **Deploy from a branch**, branch `main`, folder `/ (root)`.
-4. Wait ~30 seconds. Your URL will be `https://<your-username>.github.io/neural-reset/`.
-5. Open it on your phone, then in Safari/Chrome use **Add to Home Screen** to get an app-like icon.
+4. Wait ~30 seconds. Your URL will be `https://trevestforvor.github.io/neural-reset/`.
+6. Open it on your phone, then in Safari/Chrome use **Add to Home Screen** to get an app-like icon.
 
 That's it. No build, no Actions, no fuss.
 
